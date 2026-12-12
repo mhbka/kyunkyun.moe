@@ -33,8 +33,11 @@ const { title, description, image } = Astro.props;
 	import { initHandlers } from '../../scripts/handlers';
 	import { initPageFade } from '../../scripts/page-fade';
 	import { initDeferredVideo } from '../../scripts/deferred-video';
+	import { initDeferredPost } from '../../scripts/deferred-post';
 	initHandlers();
+	// Order matters: videos are parked first so the chunks hold placeholders, not live videos.
 	initDeferredVideo();
+	initDeferredPost();
 	initPageFade();
 </script>
 

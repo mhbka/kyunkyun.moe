@@ -42,6 +42,9 @@
 .post-page .markdown-content > :where(figure.video),
 .post-page .markdown-content > post-gallery > .gallery { contain-intrinsic-block-size: auto 28rem; }
 
+/* Stands in, at an estimated height, for post blocks the router parked during navigation (see deferred-post.ts). */
+post-chunk { display: block; }
+
 /* Crepe uses component wrappers where rendered Markdown uses native list markers. */
 .editor-surface .milkdown .milkdown-list-item-block > .list-item > .label-wrapper { color: var(--color-text); }
 .editor-surface .milkdown .milkdown-list-item-block > .list-item > .label-wrapper .label.bullet svg { display: none; }
