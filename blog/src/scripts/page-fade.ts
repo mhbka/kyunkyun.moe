@@ -21,7 +21,6 @@ const STAGGER = 40;
 const MAX_STAGGER = 240;
 // Clears the card's glow so no shadow lingers at the viewport edge.
 const GLOW_MARGIN = 64;
-const TRANSITIONING_CLASS = 'page-transitioning';
 // Keeps secondary cards invisible until their fade begins, even if they unhide mid-slide.
 const ENTERING_CLASS = 'page-entering';
 const FADE_IN_DURATION = 700;
@@ -46,7 +45,7 @@ function clearSlide() {
 	animations = [];
 	for (const ghost of ghosts) ghost.remove();
 	ghosts = [];
-	document.documentElement.classList.remove(TRANSITIONING_CLASS, ENTERING_CLASS);
+	document.documentElement.classList.remove(ENTERING_CLASS);
 }
 
 /** Secondary cards (currently the sidebar) support the main cards and arrive after them. */
@@ -119,10 +118,9 @@ async function slideCards(direction: 'out' | 'in') {
 			},
 		));
 	});
-	// Applied after the cards are measured so no layout is forced by the class change.
-	document.documentElement.classList.add(TRANSITIONING_CLASS);
-	if (!out) document.documentElement.classList.add(ENTERING_CLASS);
 	if (!out) {
+		// Applied after the cards are measured so no layout is forced by the class change.
+		document.documentElement.classList.add(ENTERING_CLASS);
 		// Holds the cards off-screen until the new page has painted.
 		const parked = animations;
 		parked.forEach((animation) => animation.pause());

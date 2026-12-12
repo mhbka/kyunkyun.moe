@@ -20,11 +20,7 @@ html { view-transition-name: none !important; }
 /* Secondary cards stay hidden until page-fade.ts fades them in after the main cards land. */
 html.page-entering .site-sidebar .edge-card { opacity: 0; }
 
-/* Stops cards parked beyond the right edge from creating a horizontal scrollbar. */
-html.page-transitioning { overflow-x: clip; }
-
-/* On mobile, clips the layout permanently so the root's overflow never toggles and resizes the viewport. */
-@media (max-width: 800px) {
-	html.page-transitioning { overflow-x: visible; }
-	.site-layout { overflow-x: clip; }
-}
+/* Stops cards parked beyond the right edge from creating a horizontal scrollbar. The layout is clipped
+   permanently: toggling the root's overflow per transition would relayout the whole page (and on mobile,
+   resize the viewport). `clip` keeps sticky sidebars working, unlike `hidden`. */
+.site-layout { overflow-x: clip; }

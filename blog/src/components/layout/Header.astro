@@ -88,6 +88,13 @@ const logoParts = [
 	syncAnimationPhase();
 	document.addEventListener('astro:after-swap', syncAnimationPhase);
 
+	const CUTOUT_PROPERTIES = ['--site-logo-cutout-x', '--site-logo-cutout-y', '--site-logo-cutout-radius'];
+
+	// Writes only changed values: these properties inherit through the whole page, so any write restyles every element.
+	const setCutoutProperty = (layout: HTMLElement, name: string, value: string) => {
+		if (layout.style.getPropertyValue(name) !== value) layout.style.setProperty(name, value);
+	};
+
 	// Positions the transparent navigation cutout over the logo bubble.
 	const applyLogoCutout = (bubble: HTMLElement, layout: HTMLElement) => {
 		const bounds = bubble.getBoundingClientRect();
@@ -95,16 +102,19 @@ const logoParts = [
 		const renderedScale = bounds.width / bubble.offsetWidth;
 		const cutoutInset = (borderWidth + 4) * renderedScale;
 		const cutoutRadius = Math.max(0, bounds.width / 2 - cutoutInset);
-		layout.style.setProperty('--site-logo-cutout-x', `${bounds.left + bounds.width / 2}px`);
-		layout.style.setProperty('--site-logo-cutout-y', `${bounds.top + bounds.height / 2}px`);
-		layout.style.setProperty('--site-logo-cutout-radius', `${cutoutRadius}px`);
-		layout.dataset.logoCutout = '';
+		setCutoutProperty(layout, '--site-logo-cutout-x', `${bounds.left + bounds.width / 2}px`);
+		setCutoutProperty(layout, '--site-logo-cutout-y', `${bounds.top + bounds.height / 2}px`);
+		setCutoutProperty(layout, '--site-logo-cutout-radius', `${cutoutRadius}px`);
+		if (layout.dataset.logoCutout === undefined) layout.dataset.logoCutout = '';
 	};
-	// The swapped-in layout starts without a cutout; positioning it before first paint stops the backdrop briefly covering the bubble.
-	document.addEventListener('astro:after-swap', () => {
-		const bubble = document.querySelector<HTMLElement>('.site-logo__bubble');
-		const layout = bubble?.closest<HTMLElement>('.site-layout');
-		if (bubble && layout) applyLogoCutout(bubble, layout);
+	// The header looks the same on every page, so the incoming layout reuses the current cutout instead of
+	// measuring mid-swap, which would force a full layout of the new page. The bubble is re-measured after paint.
+	document.addEventListener('astro:before-swap', (event) => {
+		const current = document.querySelector<HTMLElement>('.site-layout[data-logo-cutout]');
+		const incoming = event.newDocument.querySelector<HTMLElement>('.site-layout');
+		if (!current || !incoming) return;
+		for (const name of CUTOUT_PROPERTIES) incoming.style.setProperty(name, current.style.getPropertyValue(name));
+		incoming.dataset.logoCutout = '';
 	});
 
 	// Keeps the transparent navigation cutout aligned with the scrolling logo bubble.
@@ -147,7 +157,14 @@ const logoParts = [
 		bubble.addEventListener('transitioncancel', stopTransitionSync, { signal: controller.signal });
 		bubble.addEventListener('pointerenter', scheduleSync, { signal: controller.signal });
 		bubble.addEventListener('pointerleave', scheduleSync, { signal: controller.signal });
-		syncCutout();
+		if (layout.dataset.logoCutout === undefined) {
+			syncCutout();
+		} else {
+			// Carried over from the previous page; confirm it once the new page has painted.
+			animationFrame = requestAnimationFrame(() => {
+				animationFrame = requestAnimationFrame(syncCutout);
+			});
+		}
 
 		return () => {
 			cancelAnimationFrame(animationFrame);

@@ -33,10 +33,14 @@
 
 /* Published posts skip style, layout and paint for text blocks far from the viewport, so a long post
    doesn't lay out in full when it arrives. `auto` makes each block remember its real height once
-   rendered; the length is only the first-pass estimate. Headings and media stay rendered: the
-   contents list reads heading positions, and media boxes already reserve their size. */
-.post-page .markdown-content > :where(p, ul, ol, pre, blockquote, table) { content-visibility: auto; contain-intrinsic-block-size: auto 5rem; }
+   rendered; the length is only the first-pass estimate. Headings stay rendered because the contents
+   list reads their positions. Galleries and videos are skipped too (galleries via their figure, as
+   `post-gallery` itself has no box); their estimate is a typical media height. */
+.post-page .markdown-content > :where(p, ul, ol, pre, blockquote, table, figure.video),
+.post-page .markdown-content > post-gallery > .gallery { content-visibility: auto; contain-intrinsic-block-size: auto 5rem; }
 .post-page .markdown-content > :where(pre, table) { contain-intrinsic-block-size: auto 12rem; }
+.post-page .markdown-content > :where(figure.video),
+.post-page .markdown-content > post-gallery > .gallery { contain-intrinsic-block-size: auto 28rem; }
 
 /* Crepe uses component wrappers where rendered Markdown uses native list markers. */
 .editor-surface .milkdown .milkdown-list-item-block > .list-item > .label-wrapper { color: var(--color-text); }

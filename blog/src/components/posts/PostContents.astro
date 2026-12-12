@@ -77,7 +77,7 @@ const { target, editable = false } = Astro.props;
 			window.addEventListener('scroll', scheduleCurrent, { passive: true, signal });
 			window.addEventListener('resize', scheduleCurrent, { signal });
 			const editable = this.dataset.editable === 'true';
-			const render = () => {
+			const render = (measure = true) => {
 				headings = Array.from(root.querySelectorAll<HTMLElement>(getPostHeadingSelector(editable))).filter((heading) => heading.textContent?.trim());
 				const depth = Math.min(...headings.map((heading) => Number(heading.tagName[1])));
 				list.replaceChildren(...headings.map((heading, index) => {
@@ -102,12 +102,17 @@ const { target, editable = false } = Astro.props;
 				}));
 				this.hidden = headings.length === 0;
 				if (this.hidden) close();
-				updateCurrent();
+				if (measure) updateCurrent();
 			};
-			render();
+			// Connecting happens mid-swap; reading heading positions then would force a full layout of the new page,
+			// so the current section is first measured after the page has painted.
+			render(false);
+			this.scrollFrame = requestAnimationFrame(() => {
+				this.scrollFrame = requestAnimationFrame(updateCurrent);
+			});
 			this.observer = new MutationObserver(() => {
 				cancelAnimationFrame(this.frame);
-				this.frame = requestAnimationFrame(render);
+				this.frame = requestAnimationFrame(() => render());
 			});
 			this.observer.observe(root, { childList: true, subtree: true, characterData: true });
 		}
