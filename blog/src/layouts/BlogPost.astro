@@ -3,7 +3,7 @@ import BaseHead from '../components/layout/BaseHead.astro';
 import FetchError from '../components/FetchError.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import PageLayout from '../components/layout/PageLayout.astro';
-import Comments from '../components/comments/Comments.astro';
+// import Comments from '../components/comments/Comments.astro';
 import MoveToDraftButton from '../components/posts/MoveToDraftButton.astro';
 import PageTitle from '../components/layout/PageTitle.astro';
 import Link from '../components/ui/Link.astro';
@@ -106,7 +106,8 @@ const { title, publishedAt, updatedAt, tags = [], thumbnailUrl, content, errorMe
 					</div>
 					{content && <div id="post-content" class="markdown-content" set:html={content} />}
 					{content && <dialog class="media-viewer" data-post-image-viewer aria-label="full-size image"><img class="media-loadable" alt="" /></dialog>}
-					{postId && !previewOf && <Comments postId={postId} />}
+					{/* Comments hidden for now; restore to bring them back. */}
+					{/* {postId && !previewOf && <Comments postId={postId} />} */}
 				</div>
 			</article>
 			)}

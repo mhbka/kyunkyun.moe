@@ -84,7 +84,8 @@ async fn main() -> anyhow::Result<()> {
         .nest("/posts", routes::posts::router())
         .nest("/tags", routes::tags::router())
         .nest("/users", routes::users::router())
-        .nest("/comments", routes::comments::router())
+        // Comments API disabled for now; re-enable to bring comments back.
+        // .nest("/comments", routes::comments::router())
         .nest("/latest", routes::latest::router())
         .nest("/media", routes::media::router())
         .nest("/pix", routes::pix::router())

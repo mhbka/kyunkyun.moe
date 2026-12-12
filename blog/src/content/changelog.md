@@ -2,7 +2,7 @@
 
 ## 2026-12-12
 ```
-- remove tweets for now
+- remove tweets and comments for now
 - uhhhh cant remember what else
 ```
 
