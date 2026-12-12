@@ -49,6 +49,8 @@ export default defineConfig({
 	// The Supabase URL and publishable key are deliberately available to browser scripts.
 	vite: {
 		envPrefix: exposedEnvPrefixes,
+		// Lets DevTools show original function names when profiling production builds.
+		build: { sourcemap: true },
 		// Vite normally loads .env.local for every mode. Production builds must use
 		// only .env, while local development keeps Vite's standard .env.local override.
 		...(isBuild
