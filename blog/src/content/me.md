@@ -10,21 +10,19 @@ I'm situated in, and am a citizen of the sunny land of [Singapore](https://en.wi
 
 ![alyce](/images/alyce.png)
 
-I'm a big fan of [Rust](https://rust-lang.org/), and OK with most strictly typed languages.
+I'm a big fan of [Rust](https://rust-lang.org/), and am OK with most strictly typed languages.
 I know enough backend/frontend/etc, and am trying to pick up other things like graphics.
-I'm also interested in working on something lower-level in the future (in Rust).
+I'm also interested in working on something lower level in the future.
 
 I like [drifting](https://www.driftworks.com/blog/drifting/) and [touge](https://storymaps.arcgis.com/stories/f1d9f5af42eb4f6f9ad1d798ffa7cd74), 
-and spend a lot of time on the sim in public servers on [Assetto Corsa](https://assettocorsa.gg/).
-Of course, I am a car guy.
+and spend some of my time on the sim in public servers on [Assetto Corsa](https://assettocorsa.gg/).
 
-I play [osu!](https://osu.ppy.sh/) and used to be a pretty OK [beatmapper](https://osu.ppy.sh/wiki/en/Beatmapping). 
-I might write about beatmapping once in a while.
+I play [osu!](www.youtube.com/watch?v=Yt6PPkTDsWg) and used to be pretty OK at [(beat)mapping](https://www.youtube.com/watch?v=VZLlmaxUXto).
 
 In a past life, I was there for the golden age of [Overwatch](https://www.youtube.com/watch?v=KjMJQQdUJvY) where I peaked 3.8k on Zarya/Roadhog,
 and [Fortnite](https://www.youtube.com/watch?v=e4-RaJGGFP4) where I didn't peak anywhere because I was quite bad.
 
-Lastly, I know a little bit of Japanese and am slowly working on it.  
+Lastly, I know a little bit of Japanese and am (very slowly) working on it.  
 
 ## links
 

@@ -10,7 +10,7 @@ test('background overlay remains visible across client-side navigation', async (
 		const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 		await page.goto(`${base}/`);
 
-		for (const path of ['/me', '/blog', '/pix', '/', '/tweets', '/blog', '/']) {
+		for (const path of ['/me', '/blog', '/pix', '/', '/blog', '/']) {
 			await page.locator(`.main-nav-item[href="${path}"]`).first().click();
 			await page.waitForURL((url) => url.pathname === path);
 			const overlay = page.locator('.background-overlay--azularp');

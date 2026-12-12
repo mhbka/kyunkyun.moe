@@ -1,18 +1,15 @@
 ---
 import type { Pix } from '../../lib/models/pix.ts';
 import type { PostSummary } from '../../lib/models/posts.ts';
-import type { Tweet } from '../../lib/models/tweets.ts';
-import { truncatePreviewText } from '../../lib/utils/home-preview.ts';
 import { getPixThumbnailSources } from '../pix/image-url.ts';
 import Link from '../ui/Link.astro';
 
 interface Props {
 	images: Pix[];
 	post?: PostSummary;
-	tweet?: Tweet;
 }
 
-const { images, post, tweet } = Astro.props;
+const { images, post } = Astro.props;
 
 /** Formats a concise timestamp for the compact home previews. */
 function formatPreviewDate(value: string, includeTime = false) {
@@ -22,9 +19,6 @@ function formatPreviewDate(value: string, includeTime = false) {
 }
 
 const postPreview = post ? `${formatPreviewDate(post.publishedAt)}\n${post.title}` : 'no posts yet';
-const tweetPreview = tweet
-	? `${formatPreviewDate(tweet.createdAt, true)}\n${truncatePreviewText(tweet.body) || 'media attachment'}`
-	: 'no tweets yet';
 ---
 
 <section class="home-previews" aria-label="latest updates">
@@ -44,11 +38,6 @@ const tweetPreview = tweet
 	<Link class="home-preview" href="/blog/">
 		<h2 class="home-preview__heading">latest blog</h2>
 		<p class="home-preview__text">{postPreview}</p>
-	</Link>
-
-	<Link class="home-preview" href="/tweets/">
-		<h2 class="home-preview__heading">latest tweet</h2>
-		<p class="home-preview__text">{tweetPreview}</p>
 	</Link>
 </section>
 

@@ -10,7 +10,7 @@ const channel = process.env.LAB_BROWSER ?? 'chrome';
 const engine = channel === 'firefox' ? firefox : channel === 'webkit' ? webkit : chromium;
 
 /** Routes exercised through the header's primary navigation. */
-const ROUTES = ['/me', '/blog', '/pix', '/tweets', '/nonsense/bash-org', '/others/changelog-credits', '/'];
+const ROUTES = ['/me', '/blog', '/pix', '/nonsense/bash-org', '/others/changelog-credits', '/'];
 
 /** Remembers the entry page's decorative roots inside the page realm. */
 function captureDecorations(page) {

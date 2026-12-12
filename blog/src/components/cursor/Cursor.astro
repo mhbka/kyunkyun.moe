@@ -1,6 +1,6 @@
 <img
 	class="site-cursor"
-	src="/images/cursors/rainbow.gif"
+	src="/images/cursors/static-test.svg"
 	alt=""
 	aria-hidden="true"
 	popover="manual"
@@ -80,11 +80,39 @@
 		document.addEventListener('astro:after-swap', promote);
 		promote();
 
-		const stopPointerTracking = onPointerMove((event) => {
-			if (!finePointer.matches || event.pointerType === 'touch') return;
+		// Firefox delivers few pointermove events but packs many positions into each; replaying them keeps motion smooth at the display's rate.
+		const REPLAY_DELAY = 12;
+		const trail: Array<{ time: number; x: number; y: number }> = [];
+
+		const render = () => {
+			frameId = requestAnimationFrame(render);
+			if (trail.length === 0) return;
+
+			const target = performance.now() - REPLAY_DELAY;
+			while (trail.length > 2 && trail[1].time <= target) trail.shift();
+
+			const from = trail[0];
+			const to = trail[1] ?? from;
+			const span = to.time - from.time;
+			const progress = span > 0 ? Math.min(Math.max((target - from.time) / span, 0), 1) : 1;
+			const x = from.x + (to.x - from.x) * progress;
+			const y = from.y + (to.y - from.y) * progress;
 
 			// Uses the individual translate property so the feedback scale stays centred on the cursor.
-			cursor.style.translate = `${event.clientX}px ${event.clientY}px`;
+			cursor.style.translate = `${x}px ${y}px`;
+		};
+		let frameId = requestAnimationFrame(render);
+
+		const stopPointerTracking = onPointerMove((event) => {
+			if (!finePointer.matches || event.pointerType === 'touch') return;
+			const points = event.getCoalescedEvents?.() ?? [];
+
+			// Starts a fresh path after the pointer was away so the cursor jumps instead of gliding in.
+			if (!('visible' in cursor.dataset)) trail.length = 0;
+			for (const point of points.length > 0 ? points : [event]) {
+				trail.push({ time: point.timeStamp, x: point.clientX, y: point.clientY });
+			}
+
 			cursor.dataset.visible = '';
 			root.classList.add('has-custom-cursor');
 		});
@@ -97,6 +125,7 @@
 			dialogWatcher.disconnect();
 			document.removeEventListener('astro:after-swap', promote);
 			stopPointerTracking();
+			cancelAnimationFrame(frameId);
 			document.removeEventListener('pointerdown', onPointerDown, true);
 			document.removeEventListener('pointerup', onPointerRelease, true);
 			document.removeEventListener('pointercancel', onPointerRelease, true);

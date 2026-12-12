@@ -57,7 +57,7 @@ function isSecondary(card: HTMLElement) {
 /** Finds visible top-level cards of the main content and the sidebar, excluding nested ones. */
 function getCards() {
 	return [...document.querySelectorAll<HTMLElement>('.site-content-region .edge-card')]
-		.filter((card) => !card.parentElement?.closest('.edge-card') && card.getClientRects().length > 0);
+		.filter((card) => !card.parentElement?.closest('.edge-card'));
 }
 
 /** Resolves after the browser has painted once, so heavy first-frame work doesn't eat into an animation. */
@@ -69,27 +69,34 @@ function nextPaint() {
 
 /** Slides the cards out to the right, or back in from it, and resolves when done. */
 async function slideCards(direction: 'out' | 'in') {
-	clearSlide();
 	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	const cards = getCards();
 	if (cards.length === 0) return;
 
 	const out = direction === 'out';
-	document.documentElement.classList.add(TRANSITIONING_CLASS);
-	if (!out) document.documentElement.classList.add(ENTERING_CLASS);
+
+	clearSlide();
+
+	// Any card's left edge lies inside the viewport, so this clears the right edge without measuring layout.
+	const offscreen = `translateX(${window.innerWidth + GLOW_MARGIN}px)`;
+
 	let mainIndex = 0;
 	cards.forEach((card) => {
 		// Arriving secondary cards fade in after the main cards land, instead of sliding.
 		if (!out && isSecondary(card)) return;
 		// Departing sidebar cards move with the first main card instead of queueing behind it.
 		const index = isSecondary(card) ? 0 : mainIndex++;
-		const distance = window.innerWidth - card.getBoundingClientRect().left + GLOW_MARGIN;
-		const offscreen = `translateX(${distance}px)`;
 		const delay = Math.min(index * STAGGER, MAX_STAGGER);
 		if (out) {
+			// Measured once; the remaining copies are clones of the first, which already carries its pinned position.
+			const first = createAfterimage(card, 'beforebegin', { hollow: true });
 			// Faded copies start slightly later and finish together with the card, trailing behind it mid-slide.
-			AFTERIMAGES.forEach(({ lag, opacity }) => {
-				const ghost = createAfterimage(card);
+			AFTERIMAGES.forEach(({ lag, opacity }, copy) => {
+				let ghost = first;
+				if (first && copy > 0) {
+					ghost = first.cloneNode(false) as HTMLElement;
+					card.insertAdjacentElement('beforebegin', ghost);
+				}
 				if (!ghost) return;
 				ghosts.push(ghost);
 				animations.push(ghost.animate(
@@ -112,6 +119,9 @@ async function slideCards(direction: 'out' | 'in') {
 			},
 		));
 	});
+	// Applied after the cards are measured so no layout is forced by the class change.
+	document.documentElement.classList.add(TRANSITIONING_CLASS);
+	if (!out) document.documentElement.classList.add(ENTERING_CLASS);
 	if (!out) {
 		// Holds the cards off-screen until the new page has painted.
 		const parked = animations;

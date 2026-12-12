@@ -14,7 +14,6 @@ const intro = await renderMarkdown(homeMarkdown);
 const latest = await blogApi.getLatest().catch(() => undefined);
 const images = latest?.pix ?? [];
 const post = latest?.post ?? undefined;
-const tweet = latest?.tweet ?? undefined;
 ---
 
 <!doctype html>
@@ -27,7 +26,7 @@ const tweet = latest?.tweet ?? undefined;
 			<!-- Gives each homepage section its own reusable card. -->
 			<EdgeCard class="home-update-card" style="--home-card-offset: clamp(7rem, 25dvh, 17rem)" aria-label="latest updates">
 				<div class="markdown-content home-intro" set:html={intro} />
-				<HomePreviews images={images} post={post} tweet={tweet} />
+				<HomePreviews images={images} post={post} />
 			</EdgeCard>
 		</PageLayout>
 	</body>

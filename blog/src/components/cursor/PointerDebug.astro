@@ -1,0 +1,46 @@
+<script>
+	// TEMP DEBUG: logs pointer events, coalesced points and animation frames per second while the mouse moves.
+	let moveEvents = 0;
+	let coalescedPoints = 0;
+	let frames = 0;
+	let spanTotal = 0;
+	let distinctTotal = 0;
+	let batches = 0;
+	let lag = 0;
+	let lastLog = performance.now();
+
+	const countFrame = () => {
+		frames++;
+		requestAnimationFrame(countFrame);
+	};
+	requestAnimationFrame(countFrame);
+
+	document.addEventListener('pointermove', (event) => {
+		if (event.pointerType === 'touch') return;
+		moveEvents++;
+		const points = event.getCoalescedEvents?.() ?? [];
+		coalescedPoints += points.length || 1;
+		if (points.length > 1) {
+			spanTotal += points[points.length - 1].timeStamp - points[0].timeStamp;
+			distinctTotal += new Set(points.map((point) => point.timeStamp)).size;
+			batches++;
+		}
+		lag += performance.now() - event.timeStamp;
+	}, true);
+
+	setInterval(() => {
+		const seconds = (performance.now() - lastLog) / 1000;
+		lastLog = performance.now();
+		if (moveEvents > 0) {
+			const perBatch = batches || 1;
+			console.log(`[pointer] pointermove ${Math.round(moveEvents / seconds)}/s, coalesced points ${Math.round(coalescedPoints / seconds)}/s, rAF ${Math.round(frames / seconds)}/s, avg span ${(spanTotal / perBatch).toFixed(1)}ms, avg distinct timestamps ${(distinctTotal / perBatch).toFixed(1)}, avg delivery lag ${(lag / moveEvents).toFixed(1)}ms`);
+		}
+		spanTotal = 0;
+		distinctTotal = 0;
+		batches = 0;
+		lag = 0;
+		moveEvents = 0;
+		coalescedPoints = 0;
+		frames = 0;
+	}, 1000);
+</script>

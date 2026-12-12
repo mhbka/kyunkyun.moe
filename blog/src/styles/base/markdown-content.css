@@ -31,6 +31,13 @@
 .markdown-content :where(th, td), .editor-surface .milkdown .ProseMirror :where(th, td) { padding: 0.5rem; border: var(--border-width) solid var(--color-subtle); text-align: left; }
 .markdown-content :where(hr), .editor-surface .milkdown .ProseMirror :where(hr) { margin: var(--markdown-section-gap) 0; border: 0; border-top: var(--border-width) solid var(--color-subtle); }
 
+/* Published posts skip style, layout and paint for text blocks far from the viewport, so a long post
+   doesn't lay out in full when it arrives. `auto` makes each block remember its real height once
+   rendered; the length is only the first-pass estimate. Headings and media stay rendered: the
+   contents list reads heading positions, and media boxes already reserve their size. */
+.post-page .markdown-content > :where(p, ul, ol, pre, blockquote, table) { content-visibility: auto; contain-intrinsic-block-size: auto 5rem; }
+.post-page .markdown-content > :where(pre, table) { contain-intrinsic-block-size: auto 12rem; }
+
 /* Crepe uses component wrappers where rendered Markdown uses native list markers. */
 .editor-surface .milkdown .milkdown-list-item-block > .list-item > .label-wrapper { color: var(--color-text); }
 .editor-surface .milkdown .milkdown-list-item-block > .list-item > .label-wrapper .label.bullet svg { display: none; }
