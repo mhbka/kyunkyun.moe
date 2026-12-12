@@ -40,6 +40,8 @@
 		margin-inline: auto;
 	}
 
+	post-video { display: block; }
+
 	.media-frame[hidden],
 	.media-frame > [hidden] { display: none; }
 
@@ -62,7 +64,7 @@
 	.media-frame:not(.media-sized) > :is(img, video) { width: auto; max-height: var(--media-max-height); }
 
 	/* Videos paint nothing until their first frame, so hold the box with a neutral fill. */
-	.media-frame:has(> video) {
+	.media-frame:has(> :is(video, post-video)) {
 		background: var(--color-subtle);
 		border-radius: var(--radius-media);
 	}
@@ -111,3 +113,4 @@
 		aspect-ratio: var(--media-w) / var(--media-h);
 	}
 }
+

@@ -1,7 +1,10 @@
 import { getGalleryNeighbourIndexes, wrapGalleryIndex } from '../lib/content/gallery-navigation.ts';
+import { activateDeferredVideos } from './deferred-video.ts';
 
 /** Starts fetching a hidden slide's media so it is ready before the reader navigates to it. */
 function preloadSlide(slide: HTMLElement) {
+	// Hidden slides never intersect the viewport, so their deferred videos must be started here.
+	activateDeferredVideos(slide);
 	slide.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((image) => {
 		image.loading = 'eager';
 	});
@@ -34,6 +37,8 @@ class PostGallery extends HTMLElement {
 				slide.hidden = i !== index;
 				if (slide.hidden) slide.querySelector('video')?.pause();
 			});
+
+			activateDeferredVideos(slides[index]);
 
 			// Keep the controls anchored to the bounds of the active image or video.
 			const activeMedia = slides[index].querySelector<HTMLElement>('.gallery__media');
