@@ -1,5 +1,11 @@
 # changelog
 
+## 2026-12-12
+```
+- remove tweets for now
+- uhhhh cant remember what else
+```
+
 ## 2026-10-30
 ```
 - optimize loading media everywhere to speed things up
