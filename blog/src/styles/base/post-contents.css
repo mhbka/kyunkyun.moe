@@ -21,6 +21,10 @@ post-contents .contents-toggle { display: none; }
 .contents-panel :is(.ui-link, .ui-button)[aria-current="location"] {
 	font-weight: 700;
 }
+/* The desktop card tucks 1rem beneath the main card, so add that back plus extra breathing room. */
+@media (min-width: 801px) {
+	post-contents .contents-panel { padding-right: 1.5rem; }
+}
 @media (max-width: 800px) {
 	.site-sidebar.site-sidebar-left { position: sticky; top: 0; z-index: 10; }
 	post-contents { position: relative; --contents-toggle-height: 3rem; }

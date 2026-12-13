@@ -15,7 +15,7 @@
 .page-content--cards .edge-card { padding: calc(1rem + 0.5em) calc(0.7rem + 1em) calc(1rem + 0.5em) calc(2rem + 1em); }
 
 /* Preserves the deeper desktop breathing room used by full post and editor surfaces. */
-.edge-card.page-content:has(> .post-page) { padding-block: 4rem; }
+.edge-card.page-content:has(> .post-page) { padding-block: 1.5rem 4rem; }
 
 @media (min-width: 801px) {
 	/* Reads the homepage-specific offset from the card without competing with slide transforms. */
@@ -40,5 +40,5 @@
 	/* Replaces formerly nested mobile padding with one consistent card-owned inset. */
 	.edge-card.page-content,
 	.page-content--cards .edge-card { padding: 2rem 0.75rem 2rem 2rem; }
-	.edge-card.page-content:has(> .post-page) { padding-block: 2rem; }
+	.edge-card.page-content:has(> .post-page) { padding-block: 1rem 2rem; }
 }

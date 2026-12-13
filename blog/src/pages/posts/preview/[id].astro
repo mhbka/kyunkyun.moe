@@ -3,6 +3,7 @@ import BlogPost from '../../../layouts/BlogPost.astro';
 import { blogApi } from '../../../lib/api/index.ts';
 import { getPageAuth } from '../../../lib/auth/page-auth.ts';
 import { renderMarkdown } from '../../../lib/content/markdown.ts';
+import { countPostMedia, formatPostGauge } from '../../../components/posts/post-gauge.ts';
 import type { Post } from '../../../lib/models/posts.ts';
 
 const { isLoggedIn, isAuthor, accessToken } = await getPageAuth(Astro.request, Astro.cookies, { includeAuthor: true });
@@ -16,6 +17,7 @@ if (isAuthor && accessToken) {
 	}
 }
 
+const gauge = post ? formatPostGauge({ charCount: post.charCount, ...countPostMedia(post.media) }) : undefined;
 const content = post ? await renderMarkdown(post.contentMd, post.media) : undefined;
 ---
 
@@ -24,6 +26,7 @@ const content = post ? await renderMarkdown(post.contentMd, post.media) : undefi
 	publishedAt={post?.publishedAt ? new Date(post.publishedAt) : undefined}
 	updatedAt={post ? new Date(post.updatedAt) : undefined}
 	tags={post?.tags}
+	gauge={gauge}
 	thumbnailUrl={post?.thumbnailUrl}
 	content={content}
 	errorMessage={post ? undefined : 'This post could not be found or you do not have access to preview it.'}

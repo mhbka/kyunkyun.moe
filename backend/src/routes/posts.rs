@@ -11,7 +11,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::db;
-use crate::models::posts::*;
+use crate::models::posts::{post_summary_columns, *};
 use crate::routes::error::{RouteError, RouteResult};
 use crate::{
     auth::{AuthUser, OptionalAuthUser},
@@ -81,16 +81,17 @@ async fn list_posts(
 ) -> RouteResult<Json<PostPage>> {
     let tag = super::tags::parse_filters(query.tag.as_deref(), query.tags.as_deref())?;
     let (size, offset) = query.pagination()?;
-    let posts = sqlx::query_as::<_, PostSummary>(
+    let posts = sqlx::query_as::<_, PostSummary>(concat!(
+        "select ",
+        post_summary_columns!(),
         r#"
-        select id, title, slug, thumbnail_url, tags, published_at, updated_at
-        from posts
-        where status = 'published' and published_at <= now() and deleted_at is null
-          and tags @> $1::text[]
-        order by published_at desc, id desc
+        from posts p
+        where p.status = 'published' and p.published_at <= now() and p.deleted_at is null
+          and p.tags @> $1::text[]
+        order by p.published_at desc, p.id desc
         limit $2 offset $3
         "#,
-    )
+    ))
     .bind(tag)
     // Fetch one extra row without changing the page-size-based offset.
     .bind(size + 1)

@@ -17,6 +17,9 @@ fn summaries(count: usize) -> Vec<PostSummary> {
             tags: vec![],
             published_at: Utc::now(),
             updated_at: Utc::now(),
+            char_count: 0,
+            image_count: 0,
+            video_count: 0,
         })
         .collect()
 }
@@ -68,9 +71,15 @@ fn serializes_post_fields_as_camel_case() {
         tags: vec!["rust".to_string()],
         published_at: Utc::now(),
         updated_at: Utc::now(),
+        char_count: 1200,
+        image_count: 3,
+        video_count: 1,
     };
 
     let json = serde_json::to_value(post).unwrap();
+    assert_eq!(json["charCount"], 1200);
+    assert_eq!(json["imageCount"], 3);
+    assert_eq!(json["videoCount"], 1);
     assert_eq!(json["thumbnailUrl"], "https://example.test/image.png");
     assert_eq!(json["tags"], serde_json::json!(["rust"]));
     assert!(json.get("publishedAt").is_some());
@@ -154,6 +163,7 @@ fn serializes_full_posts_with_media_keyed_by_id() {
         title: "Post".to_string(),
         slug: "post".to_string(),
         content_md: "Content".to_string(),
+        char_count: 7,
         status: PostStatus::Draft,
         published_at: None,
         thumbnail_url: None,
@@ -164,6 +174,7 @@ fn serializes_full_posts_with_media_keyed_by_id() {
     };
 
     let json = serde_json::to_value(post).unwrap();
+    assert_eq!(json["charCount"], 7);
     assert_eq!(
         json["media"][media_id.to_string()]["id"],
         media_id.to_string()

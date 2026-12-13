@@ -5,6 +5,7 @@ import MoveToDraftButton from './MoveToDraftButton.astro';
 import Button from '../ui/Button.astro';
 import Link from '../ui/Link.astro';
 import EdgeCard from '../ui/EdgeCard.astro';
+import { formatPostGauge } from './post-gauge.ts';
 
 interface Props {
 	posts: Array<PostSummary | DraftPostSummary>;
@@ -35,6 +36,7 @@ const Item = cards ? EdgeCard : 'li';
 							<span>Last updated: <FormattedDate date={new Date((post as PostSummary).updatedAt)} /></span>
 						</>}
 				</p>
+				{variant === 'published' && <p class="post-card__gauge">{formatPostGauge(post as PostSummary)}</p>}
 				{post.tags.length > 0 && <p class="post-card__tags">{post.tags.map((tag) => `#${tag}`).join(' ')}</p>}
 			</Link>
 			{isAuthor && variant === 'published' && (
@@ -60,10 +62,14 @@ const Item = cards ? EdgeCard : 'li';
 	:global(.post-list.post-list--cards > .post-list__item) { padding-block: 1.25rem; }
 	:global(.post-card) { display: block; text-decoration: none; }
 	:global(.post-card img) { display: block; width: 100%; margin-bottom: 0.5rem; border-radius: var(--radius-panel); transition: box-shadow 0.2s ease; }
-	:global(.post-card__title) { margin: 0; color: var(--color-heading); line-height: 1; transition: color 0.2s ease; }
-	:global(.post-card__date) { display: grid; gap: 0.25rem; margin: 0.5rem 0; color: var(--color-muted); line-height: 1.25; transition: color 0.2s ease; }
+	:global(.post-card__title) { margin: 0; padding-block: 0.25rem 0.5rem; color: var(--color-heading); line-height: 1; transition: color 0.2s ease; }
+	:global(.post-card__date), :global(.post-card__gauge), :global(.post-card__date + .post-card__tags) { margin: 0.5rem 0 0; padding-top: 0.5rem; border-top: var(--border-width) solid var(--color-divider); }
+	:global(.post-card__date) { display: grid; gap: 0.25rem; color: var(--color-muted); line-height: 1.25; transition: color 0.2s ease; }
 	:global(.post-card__date span) { font-style: italic; }
-	:global(.post-card__tags) { margin: -0.25rem 0 0; color: var(--color-muted); font-size: 0.85rem; transition: color 0.2s ease; }
+	:global(.post-card__gauge) { color: var(--color-muted); font-size: 0.85rem; transition: color 0.2s ease; }
+	:global(.post-card:hover .post-card__gauge) { color: var(--color-accent); }
+	:global(.post-card__gauge + .post-card__tags) { margin: 0.25rem 0 0; }
+	:global(.post-card__tags) { color: var(--color-muted); font-size: 0.85rem; transition: color 0.2s ease; }
 	:global(.post-card:hover .post-card__title), :global(.post-card:hover .post-card__date), :global(.post-card:hover .post-card__tags) { color: var(--color-accent); }
 	:global(.post-card:hover img) { box-shadow: var(--shadow-page); }
 	:global(.post-list__actions) { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }

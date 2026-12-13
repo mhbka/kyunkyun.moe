@@ -3,6 +3,7 @@
 ## 2026-12-12
 ```
 - remove tweets and comments for now
+- add char and media count to blog posts
 - uhhhh cant remember what else
 ```
 

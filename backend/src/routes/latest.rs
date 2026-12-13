@@ -7,7 +7,7 @@ use crate::{
     models::{
         latest::Latest,
         pix::Pix,
-        posts::PostSummary,
+        posts::{post_summary_columns, PostSummary},
         tweets::{Tweet, TweetMedia},
     },
     routes::error::RouteResult,
@@ -68,12 +68,13 @@ async fn load_latest_pix(app_state: &AppState) -> Result<Vec<Pix>, sqlx::Error> 
 
 /// Loads the newest currently published blog post.
 async fn load_latest_post(app_state: &AppState) -> Result<Option<PostSummary>, sqlx::Error> {
-    sqlx::query_as::<_, PostSummary>(
-        "select id, title, slug, thumbnail_url, tags, published_at, updated_at
-         from posts
-         where status = 'published' and published_at <= now() and deleted_at is null
-         order by published_at desc, id desc limit 1",
-    )
+    sqlx::query_as::<_, PostSummary>(concat!(
+        "select ",
+        post_summary_columns!(),
+        " from posts p
+         where p.status = 'published' and p.published_at <= now() and p.deleted_at is null
+         order by p.published_at desc, p.id desc limit 1",
+    ))
     .fetch_optional(&app_state.pool)
     .await
 }

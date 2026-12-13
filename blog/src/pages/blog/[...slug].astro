@@ -4,6 +4,7 @@ import { blogApi } from '../../lib/api/index.ts';
 import { fetchResult } from '../../lib/utils/fetch-result.ts';
 import { renderMarkdown } from '../../lib/content/markdown.ts';
 import { getPageAuth } from '../../lib/auth/page-auth.ts';
+import { countPostMedia, formatPostGauge } from '../../components/posts/post-gauge.ts';
 
 const result = await fetchResult(
 	() => blogApi.getPost(Astro.params.slug ?? ''),
@@ -12,6 +13,7 @@ const result = await fetchResult(
 const post = result.data;
 const content = post ? await renderMarkdown(post.contentMd, post.media) : undefined;
 const publishedAt = post?.publishedAt ? new Date(post.publishedAt) : undefined;
+const gauge = post ? formatPostGauge({ charCount: post.charCount, ...countPostMedia(post.media) }) : undefined;
 const { isLoggedIn, isAuthor } = await getPageAuth(Astro.request, Astro.cookies, { includeAuthor: true });
 ---
 
@@ -20,6 +22,7 @@ const { isLoggedIn, isAuthor } = await getPageAuth(Astro.request, Astro.cookies,
 	publishedAt={publishedAt}
 	updatedAt={post ? new Date(post.updatedAt) : undefined}
 	tags={post?.tags}
+	gauge={gauge}
 	thumbnailUrl={post?.thumbnailUrl}
 	content={content}
 	errorMessage={result.error}

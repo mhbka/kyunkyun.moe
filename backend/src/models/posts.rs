@@ -26,6 +26,7 @@ pub struct Post {
     pub title: String,
     pub slug: String,
     pub content_md: String,
+    pub char_count: i32,
     pub status: PostStatus,
     pub published_at: Option<DateTime<Utc>>,
     pub thumbnail_url: Option<String>,
@@ -47,7 +48,31 @@ pub struct PostSummary {
     pub tags: Vec<String>,
     pub published_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub char_count: i32,
+    pub image_count: i64,
+    pub video_count: i64,
 }
+
+/// Expands to the `PostSummary` select list for a query over `posts p`.
+///
+/// Media counts include only media saved with the post and exclude each video's
+/// generated poster image. A macro keeps the SQL a compile-time literal.
+macro_rules! post_summary_columns {
+    () => {
+        "p.id, p.title, p.slug, p.thumbnail_url, p.tags, p.published_at, p.updated_at,
+         p.char_count,
+         (select count(*) from post_media_references r
+            join post_media m on m.id = r.media_id
+           where r.post_id = p.id and m.media_kind = 'image'
+             and not exists (select 1 from post_media v where v.video_poster_id = m.id)
+         ) as image_count,
+         (select count(*) from post_media_references r
+            join post_media m on m.id = r.media_id
+           where r.post_id = p.id and m.media_kind = 'video'
+         ) as video_count"
+    };
+}
+pub(crate) use post_summary_columns;
 
 /// A published-post page with availability of the next page.
 #[derive(Debug, Serialize)]

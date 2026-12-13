@@ -12,6 +12,9 @@ export interface PostSummary {
 	tags: string[];
 	publishedAt: string;
 	updatedAt: string;
+	charCount: number;
+	imageCount: number;
+	videoCount: number;
 }
 
 /** Represents a page of published posts and whether another page is available. */
@@ -31,7 +34,7 @@ export interface DraftPostSummary {
 }
 
 /** Represents the full editable post returned by the backend. */
-export interface Post extends Omit<PostSummary, 'publishedAt'> {
+export interface Post extends Omit<PostSummary, 'publishedAt' | 'imageCount' | 'videoCount'> {
 	authorId: string;
 	contentMd: string;
 	status: PostStatus;
